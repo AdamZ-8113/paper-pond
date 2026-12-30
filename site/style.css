@@ -1,0 +1,248 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root {
+  font: 17px/1.45 "Segoe UI", system-ui, sans-serif;
+  --page: #f9f8f2;
+  --ink: #304a41;
+  --soft: #50685e;
+  --muted: #7c9186;
+  --edge: #a5b6aa;
+  --key: #f0f4ed;
+  --wash: #e4ede3;
+  --solid: #405f53;
+  --gap: clamp(14px,2.2vh,26px);
+  --button: clamp(44px,6.6vh,58px);
+  --serif: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background: var(--page);
+}
+:root.dark {
+  color-scheme: dark;
+  --page: #1f2b28;
+  --ink: #f4efdf;
+  --soft: #cfdbcd;
+  --muted: #abc1b2;
+  --edge: #6c847b;
+  --key: #344740;
+  --wash: #3d514b;
+  --solid: #4a6d60;
+}
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--gap) 0;
+}
+main { width: min(92vw, 126vh, 1230px) }
+main[data-page=home] { width: min(89vw, 139vh, 1160px) }
+main[data-page=menu] { width: min(92vw, 140vh, 1200px) }
+header, .heading, h1, .tools, button, .controls, #answers, #choices, #listening,
+.typing-actions, .row, .panel-head, .setting, #keys > div { display: flex; align-items: center }
+header, .row, .panel-head { justify-content: space-between; gap: .6rem }
+header { margin-bottom: var(--gap) }
+.heading { gap: .48em }
+h1, h2, h3 { font: 400 clamp(25px,4.5vh,42px)/1.15 var(--serif); letter-spacing: -.02em; gap: .32em; margin: 0 }
+h1 img { width: .95em; height: 1em }
+h1:focus { outline: none }
+[data-page=home] h1 { font-size: clamp(39px,6.4vh,60px) }
+[data-page=home] header, [data-page=menu] header { margin-bottom: calc(1.75 * var(--gap)) }
+button, input, select { cursor: pointer; touch-action: manipulation; accent-color: #567668 }
+button, select {
+  appearance: none;
+  padding: .48em .7em;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  justify-content: center;
+  gap: .45em;
+  border-radius: 8px;
+}
+button svg { width: 1.2em; height: 1.2em; stroke: currentColor; stroke-width: 1.85; fill: none; stroke-linejoin: round; stroke-linecap: round; flex: none }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px }
+@media (hover:hover) { button:hover { background: var(--wash) } }
+button:active { background: var(--wash) }
+button:disabled { cursor: default }
+#back, #mute, #close { padding: .4em; font-size: 19px }
+#back { margin-left: -.4em }
+.tools { color: var(--soft); gap: .4em; font-size: 15px }
+#volume { width: clamp(52px,9vw,120px); height: 28px; margin: 0 }
+output { text-align: right; font-variant-numeric: tabular-nums; min-width: 4ch }
+#settings { margin-left: .7em; padding-inline: .55em; min-height: 42px }
+#cross { display:none }
+#mute[aria-pressed=true] #waves { display: none }
+#mute[aria-pressed=true] #cross { display: block }
+canvas { display: block; width: 100%; border-radius: 6px }
+#shelf {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  align-items: start;
+  gap: clamp(25px,3vw,48px);
+}
+#shelf.counting { grid-template-columns: repeat(3,1fr); gap: clamp(18px,3.6vh,38px) 2.3vw }
+#shelf.typing { grid-template-columns: repeat(5,1fr); gap: clamp(22px,4.8vh,45px) min(2vw,27px) }
+.tile { display: grid; padding: 0; width: 100%; min-width: 0; gap: .45em; justify-content: stretch; font: 400 clamp(24px,2.7vw,38px)/1.18 var(--serif) }
+.tile:is(:active,:hover) { background: transparent }
+.tile canvas { box-shadow: 0 2px 3px #4e422214; min-width: 0 }
+.tile:focus-visible { outline-offset: 8px }
+@media (hover:hover) { .tile:hover canvas { outline: 2px solid var(--muted); outline-offset: 4px } }
+#shelf.counting .tile { font-size: clamp(22px,min(2.7vw,3.6vh),32px) }
+#shelf.typing .tile { font-size: clamp(19px,min(2vw,3vh),26px) }
+.tile span { position: relative; text-wrap: balance }
+.reader { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap }
+#warning { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); font-size: .8rem; padding: .18rem .6rem; color: var(--soft); background: var(--page); white-space: nowrap; text-decoration: underline }
+#loading { font: 1.45rem var(--serif); text-align: center; padding: 3em 0 }
+
+/* Counting. Controls stay in place when narration yields to a question. */
+#stage, .controls { position: relative }
+#pictures { position: absolute; inset: 0; pointer-events: none }
+#pictures button { position: absolute; pointer-events: auto; background: transparent; border-radius: 6% }
+#pictures button:is(:hover,:focus-visible) { outline: 3px solid #45635a; outline-offset: -3px }
+#line {
+  display: grid;
+  place-items: center;
+  margin: var(--gap) auto;
+  text-align: center;
+  font: 400 clamp(22px,min(3.2vw,4.1vh),40px)/1.18 var(--serif);
+  min-height: clamp(47px, 7.9vh, 79px);
+  text-wrap: balance;
+}
+#line.long { font-size: clamp(21px,min(2.6vw,3.45vh),34px); line-height: 1.12 }
+.controls, .typing-actions { justify-content: center; gap: .7em; min-height: var(--button) }
+.controls button { min-height: var(--button); color: var(--soft) }
+.controls > button { position: absolute; left: 0; padding-inline: .65em }
+.controls > :is(#help,#next) { right: 0; left: auto }
+#listening { gap: 6px }
+#fast { touch-action: none; user-select: none }
+#fast.active { background: var(--wash) }
+#answers, #choices { justify-content: center; gap: min(.65vw,1vh,11px) }
+#answers button, #choices button, #keys button, .secondary, select {
+  border: 1.5px solid var(--edge);
+  background: var(--key);
+  color: var(--ink);
+}
+#answers button { width: min(5vw,6.4vh,62px); padding: 0; font: 400 calc(var(--button)*.58)/1 var(--serif) }
+#choices button { min-width: 7.5em; font: 400 clamp(19px,2.7vh,26px)/1.1 var(--serif); min-height: var(--button) }
+:is(#answers,#choices,#keys) button:is(:focus-visible,:active), #keys button.cue, #answers button.pending,
+.secondary:hover { background: var(--wash); border-color: var(--soft) }
+#answers button.pending, #keys button.cue { box-shadow: inset 0 -3px var(--soft) }
+
+/* Typing. Only the next letter and its key are marked. */
+#typing { text-align: center }
+#illustration { margin: 0 auto; width: min(34vh,58vw,400px) }
+#typing:has(#example:not([hidden])) #illustration { width: min(31vh,56vw,380px) }
+#typing:has(#keys[hidden]) #illustration { width: min(41vh,62vw,430px) }
+#example { font: 400 clamp(19px,2.9vh,30px)/1.2 var(--serif); margin: .6em auto 0 }
+#example:not([hidden]) + #spelling { margin-top: .12em }
+#spelling { display: flex; justify-content: center; gap: .11em; margin: .23em auto .34em; font: 500 min(11.4vh, var(--fit),110px)/1.19 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: var(--soft) }
+#spelling span { min-width: .46em; border-bottom: .055em solid transparent }
+#spelling span.current { color: var(--ink); border-color: var(--ink) }
+#spelling span.done { color: var(--typed) }
+.dark #spelling span.done { color: #b4d7b2 }
+#keys > div { justify-content: center; gap: .4em; margin-bottom: .36em }
+#keys button { width: min(8.3vw,7.6vh,76px); font-size: clamp(19px,3.3vh,31px); line-height: 1; min-height: clamp(40px,6.6vh,65px); padding: 0; font-weight: 400 }
+#keys button.cue { font-weight: 600 }
+.typing-actions { color: var(--soft); margin-top: .65em; gap: 2.5em }
+
+/* Shared grown-up controls */
+dialog {
+  width: min(94vw,536px); max-height: 94dvh; overflow: auto; padding: clamp(16px,3vh,30px);
+  color: var(--ink); background: var(--page); border-radius: 12px; border: 1px solid var(--edge);
+}
+dialog::backdrop { background: #20322c61 }
+h2 { font-size: 1.85rem }
+h3 { font-size: 1.42rem; margin: .82em 0 .45em }
+dialog button, dialog label, dialog select { font-size: .94rem }
+.setting { justify-content: space-between; gap: .65em; margin: .78em 0 }
+.setting label { width: 9em }
+.setting input { flex: 1; min-width: 40px }
+.setting output { width: 5ch }
+label { display: flex; gap: .45em; align-items: center; cursor: pointer }
+label input { width: 1.1rem; height: 1.1rem; margin-left: 0 }
+.row { margin: .6em 0; flex-wrap: wrap }
+.checks { gap: .55em 1.3em; justify-content: start }
+#pick { flex: 1; min-width: 0; max-width: calc(100% - 5em) }
+select { appearance: auto; padding: .42em }
+.bottom { margin: 1.3em 0 0; border-top: 1px solid var(--edge); padding-top: 1em; gap: .25em }
+.bottom button { padding-inline: .62em }
+.primary { color: #fff; background: var(--solid) }
+.primary:hover { background: #345347 }
+
+@media (max-width: 1100px), (max-aspect-ratio: 6/5) {
+  #settings span { display: none }
+  #settings { margin: 0; font-size: 18px }
+  #shelf.typing .tile { font-size: clamp(17px,2vw,21px) }
+  .controls { font-size: 15px }
+  #answers button { width: min(4.8vw,5.65vh) }
+  #choices button { min-width: min(14vw,7.5em) }
+}
+@media (max-width: 975px), (max-aspect-ratio: 11/10), (max-height: 580px) {
+  .controls { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 6px 10px; min-height: calc(2 * var(--button) + 6px) }
+  #answers, #choices, #listening { grid-row: 1; grid-column: span 2 }
+  .controls > button { position: static; grid-row: 2 }
+  #answers button { width: min(7.4vw,7.4vh,60px) }
+  main[data-page=story] { width: min(92vw,112vh) }
+  #choices button { min-width: min(24vw,25vh); padding: .5em }
+}
+@media (max-width: 870px) and (min-aspect-ratio: 1/1) {
+  #shelf.typing .tile { font-size: 16px }
+}
+@media (max-aspect-ratio: 1/1) {
+  #shelf.typing { grid-template-columns: repeat(4,1fr) }
+}
+@media (max-width: 740px) {
+  :root { --gap: 14px }
+  h1, [data-page=home] h1 { font-size: clamp(20px,5.4vw,33px) }
+  .heading, .tools { gap: 2px }
+  #back, #mute, #settings { padding: 7px; font-size: 17px }
+  #volume, #percent { display: none }
+  #shelf { grid-template-columns: 1fr; gap: 26px }
+  [data-page=home] { max-width: 490px }
+  #shelf.counting { grid-template-columns: repeat(2,1fr) }
+  #shelf.typing { grid-template-columns: repeat(3,1fr); gap: 22px 12px }
+  #shelf.counting .tile { font-size: 20px }
+  #shelf.typing .tile { font-size: 17px }
+  #keys > div { gap: .2em }
+  #keys button { min-height: 42px }
+  #line { min-height: 58px }
+  #answers button { min-height: 46px; font-size: min(5.6vw,27px); border-radius: 5px }
+  #choices { gap: 6px }
+  #choices button { font-size: 17px; flex: 1; min-width: 0; overflow-wrap: anywhere }
+  .typing-actions { gap: .45em; font-size: 15px }
+  #answers { gap: 3px }
+}
+@media (max-width: 420px) {
+  #shelf.typing { gap: 18px 8px }
+  #shelf.typing .tile { font-size: 3.65vw }
+  #answers { flex-wrap: wrap; gap: 6px }
+  #answers button { width: 13vw; min-height: 42px }
+}
+@media (max-height: 650px) {
+  #typing:has(#example:not([hidden])) #illustration { width: min(28vh,56vw) }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  :root { --gap: 7px; --button: 36px }
+  main[data-page=story] { width: min(94vw,98vh) }
+  h1 { font-size: 22px }
+  #line, #line.long { font-size: 19px; min-height: 1.2em }
+  #back, #settings, #mute { padding: 4px; min-height: 32px }
+  #illustration { width: min(25vh, 28vw) }
+  #typing:has(#example:not([hidden])) #illustration { width: min(21vh,28vw) }
+  #example { margin-top: .25em; font-size: 17px }
+  #spelling { margin: .12em auto .25em }
+  #answers button { width: min(7vw,7vh); min-height: 34px }
+  #choices button { font-size: 16px; padding: .3em .45em }
+  #keys button { min-height: 30px }
+  #shelf { grid-template-columns: repeat(2,1fr) }
+  #shelf.counting { grid-template-columns: repeat(3,1fr) }
+  #shelf.typing { grid-template-columns: repeat(5,1fr) }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #line, #line.long { font-size: 16px; margin: 5px 0 }
+  #choices button { font-size: 14px; min-width: 0 }
+  .controls { gap: 2px }
+  .controls button { padding-block: 0 }
+}

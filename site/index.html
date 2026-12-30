@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Paper Pond</title>
+  <meta name="description" content="Quiet illustrated stories for counting, listening and typing.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="book" data-page="home">
+    <header>
+      <div class="heading">
+        <button type="button" id="back" aria-label="Go back" title="Go back" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L4 12L11 19M4 12H20"/></svg>
+        </button>
+        <h1 tabindex="-1"><img src="mark.svg" width="37" height="40" alt=""><span id="title">Paper Pond</span></h1>
+      </div>
+      <div class="tools" hidden>
+        <button id="mute" title="Mute narration" aria-label="Mute narration">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M15.5 9Q18 12 15.5 15M18.5 6Q24 12 18.5 18"/><path id="cross" d="M16 10L21 15M21 10L16 15"/></svg>
+        </button>
+        <input id="volume" aria-label="Narration volume" type="range" min="0" max="100" value="80">
+        <output id="percent" for="volume">80%</output>
+        <button id="settings" aria-label="Grown-ups" title="Grown-ups (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H6M12 7H21M3 17H12M18 17H21"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+          <span>Grown-ups</span>
+        </button>
+      </div>
+    </header>
+    <div id="loading" role="status">Opening the book…</div>
+    <script type="module">
+      const loading=document.getElementById('loading');
+      if (location.protocol==='file:') {
+        loading.textContent='Open Play Paper Pond.cmd on Windows, or run “npm run play” in the project folder.';
+      } else {
+        import('./app.js').catch(error=>{
+          loading.textContent='Couldn’t load the game. Check the connection and reload this page.';
+          console.error(error);
+        });
+      }
+    </script>
+    <noscript>Please turn on JavaScript to play.</noscript>
+    <nav id="shelf" aria-label="Choose a game" hidden></nav>
+
+    <section id="counting" aria-label="Counting Stories" hidden>
+      <div id="stage">
+        <canvas id="scene" width="1776" height="888" role="img"></canvas>
+        <div id="pictures" hidden></div>
+      </div>
+      <p id="line" aria-live="polite"></p>
+      <div class="controls">
+        <button id="replay">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.4 8.4 0 1 1 .9 7M4 4V10H10"/></svg>
+          Replay
+        </button>
+        <div id="listening">
+          <button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5H9V19H6ZM15 5H18V19H15Z"/></svg>Pause</button>
+          <button id="fast" aria-label="Hold to fast-forward" title="Hold to fast-forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5L12 12L3 19ZM12 5L21 12L12 19Z"/></svg></button>
+        </div>
+        <div id="answers" role="group" aria-label="Choose a number" hidden></div>
+        <div id="choices" role="group" aria-label="Choose a picture" hidden></div>
+        <button id="help" hidden>Count with me</button>
+        <button id="next" hidden>Next story</button>
+      </div>
+    </section>
+
+    <section id="typing" aria-label="Typing for Kids" hidden>
+      <canvas id="illustration" role="img" width="640" height="640"></canvas>
+      <p id="example" hidden></p>
+      <div id="spelling" role="img" aria-label="Word"></div>
+      <p id="typed-status" class="reader" role="status"></p>
+      <div id="keys" role="group" aria-label="Keyboard"></div>
+      <div class="typing-actions">
+        <button id="repeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.4 8.4 0 1 1 .9 7M4 4V10H10"/></svg>Hear again</button>
+        <button id="next-word"><span>Next word</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5L20 12L13 19M4 12H20"/></svg></button>
+      </div>
+    </section>
+    <button id="warning" hidden>Audio unavailable. Try again</button>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-head"><h2 id="panel-title">Grown-ups</h2>
+      <button id="close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+    </div>
+    <div class="setting">
+      <label for="loudness">Volume</label><input type="range" min="0" max="100" id="loudness"><output for="loudness" id="loud-label"></output>
+    </div>
+    <div class="setting">
+      <label for="speed">Narration speed</label><input type="range" min="85" max="110" id="speed"><output for="speed" id="speed-label"></output>
+    </div>
+    <div class="row">
+      <button id="sample" class="secondary">Hear a sample</button>
+      <button id="normal">Normal (100%)</button>
+    </div>
+    <div class="setting">
+      <label for="gap">Between rounds</label><input type="range" min="1" max="5" id="gap"><output id="gap-label" for="gap"></output>
+    </div>
+    <div class="row checks">
+      <label><input type="checkbox" id="auto">Next round automatically</label>
+      <label><input type="checkbox" id="dark">Dark page</label>
+    </div>
+    <div id="type-options">
+      <h3>Typing</h3>
+      <div class="row">
+        <label for="casing">Show letters</label>
+        <select id="casing"><option value="lower">Lowercase</option><option value="upper">Uppercase</option></select>
+      </div>
+      <div class="row">
+        <label for="prompt">Say each letter</label>
+        <select id="prompt"><option value="after">After typing</option><option value="before">Before typing</option></select>
+      </div>
+      <label><input type="checkbox" id="keyboard">Show keyboard</label>
+    </div>
+    <div id="story-options">
+      <h3>Counting Stories</h3>
+      <div class="row">
+        <label for="motion">Animation</label>
+        <select id="motion">
+          <option value="gentle">Gentle animation</option>
+          <option value="action">Story actions only</option>
+          <option value="still">Still pictures</option>
+        </select>
+      </div>
+      <div class="row"><select id="pick" aria-label="Choose a story"></select><button id="go" class="secondary">Play</button></div>
+    </div>
+    <div class="row bottom">
+      <button id="home">Home</button>
+      <button id="skip">Next story</button>
+      <button id="fullscreen">Full screen</button>
+      <button class="primary" id="resume">Resume</button>
+    </div>
+  </dialog>
+</body>
+</html>
